@@ -1,0 +1,25 @@
+# 基础环境：Python 3.10，Windows 11 + RTX 4060 Laptop (8GB)
+# PyTorch 请先按 README 用 CUDA 12.1 的官方命令单独安装
+transformers==4.45.2
+peft==0.13.2
+accelerate==1.0.1
+datasets==3.0.1
+sentencepiece
+tiktoken
+# RAG
+sentence-transformers==3.2.0
+faiss-cpu==1.8.0
+langchain==0.3.4
+langchain-community==0.3.3
+# 界面
+gradio==4.44.1
+pydantic==2.10.6  # gradio 4.44 与 pydantic 2.11+ 不兼容
+fastapi==0.112.2  # gradio 4.44 与新版 fastapi/starlette 不兼容（TemplateResponse 报 unhashable dict）
+# 选做：语音合成
+edge-tts==6.1.12
+# 评估与作图
+pandas
+matplotlib
+tqdm
+openai>=1.40
+modelscope

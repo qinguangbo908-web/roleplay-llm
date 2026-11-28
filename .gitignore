@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+models/
+train/output/
+tts_avatar/cache/
+tts_avatar/avatars/*/_placeholder_*.png
+history/
