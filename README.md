@@ -26,7 +26,7 @@ roleplay-llm/
 ├── rag/              向量库构建与检索
 ├── core/             推理、prompt、记忆与对话管理
 ├── tts_avatar/       语音合成与角色形象（选做）
-├── eval/             评估脚本与结果
+├── eval/             评估题库、评估脚本与结果
 ├── docs/             实验报告、部署文档、代码说明
 ├── slides/           中期与最终 PPT
 ├── app.py            Gradio 界面入口
@@ -97,7 +97,17 @@ python train\train_lora.py
 
 输出 `train\output\lora`（LoRA 权重）和 `train\output\loss.png`（损失曲线，报告要用）。显存不够时加 `--batch 1 --grad-accum 16 --max-len 768`。
 
-## 第 5 步：启动界面
+## 第 5 步：效果评估
+
+```bat
+python eval\evaluate.py
+:: 可选：再用大模型 API 当裁判打分（需先 set LLM_API_KEY=你的key）
+python eval\evaluate.py --skip-gen --judge
+```
+
+用 `eval\questions.json` 里的 40 道题，分别测试“基座模型 / 基座+RAG / LoRA / LoRA+RAG”四组配置，统计出戏率、风格命中率、知识准确率等指标。结果在 `eval\results\`：`summary.md`（指标表）、`metrics.png`（对比图）、`compare.md`（逐题回答对比），可直接用于报告。
+
+## 第 6 步：启动界面
 
 ```bat
 :: 不加 LORA_PATH 即为未微调的基座模型（用于效果对比）
@@ -107,7 +117,7 @@ python app.py
 
 浏览器打开 http://127.0.0.1:7860 。支持单角色对话、多角色群聊（在消息里提到角色名可点名）、查看检索到的知识与情绪识别结果、保存和回看对话历史。
 
-## 第 6 步（选做）：数字形象与语音
+## 第 7 步（选做）：数字形象与语音
 
 - **形象**：界面左上角显示当前发言角色的形象图，并按回复情绪切换 5 种表情。图片放法见 `tts_avatar\avatars\形象图准备说明.md`，没放图时显示自动生成的占位图。
 - **语音**：勾选界面上的“语音播报”，每次回复后自动用该角色的专属音色朗读（edge-tts，需联网，免费）。单独测试：`python tts_avatar\tts.py`

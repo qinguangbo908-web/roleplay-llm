@@ -19,7 +19,7 @@ fastapi==0.112.2  # gradio 4.44 与新版 fastapi/starlette 不兼容（Template
 edge-tts==6.1.12
 # 评估与作图
 pandas
-matplotlib
+tabulate  # pandas 导出 Markdown 表格matplotlib
 tqdm
 openai>=1.40
 modelscope
