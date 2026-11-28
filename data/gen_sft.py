@@ -33,6 +33,7 @@ from rag.retriever import KB_DIR, Retriever, split_markdown  # noqa: E402
 DATA = ROOT / "data"
 OUT_DIR = DATA / "sft"
 RAW_FILE = OUT_DIR / "generated_raw.jsonl"
+MAX_SAME_OPENING = 5
 
 SCENES = [
     ("knowledge", 0.30, "用户向角色请教与参考资料相关的知识或经历，角色结合资料作答"),
@@ -187,12 +188,15 @@ def main():
     records = list(seeds_all)
     if RAW_FILE.exists():
         records += [json.loads(l) for l in RAW_FILE.read_text(encoding="utf-8").splitlines() if l.strip()]
-    seen, data = set(), []
+    seen, openings, data = set(), {}, []
     for r in records:
         key = r["conversations"][0]["value"]
-        if key in seen or r["role_id"] not in roles:
+        # 生成模型容易反复写同一种开场（如“最近工作压力好大”），按开头前 12 字限量，避免模型学偏
+        opening = key[:12]
+        if key in seen or r["role_id"] not in roles or openings.get(opening, 0) >= MAX_SAME_OPENING:
             continue
         seen.add(key)
+        openings[opening] = openings.get(opening, 0) + 1
         system = build_system_prompt(roles[r["role_id"]], knowledge=r.get("knowledge", ""))
         data.append({"system": system, "conversations": r["conversations"], "role_id": r["role_id"]})
     random.shuffle(data)
