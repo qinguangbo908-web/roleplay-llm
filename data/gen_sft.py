@@ -28,6 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from core.prompt import build_system_prompt, load_roles  # noqa: E402
+from rag.retriever import KB_DIR, Retriever, split_markdown  # noqa: E402
 
 DATA = ROOT / "data"
 OUT_DIR = DATA / "sft"
@@ -65,10 +66,8 @@ GEN_TEMPLATE = """你是一名角色扮演对话数据构造专家。请为下�
 BAD_PATTERNS = re.compile(r"(作为一个?(AI|人工智能|语言模型)|我是(一个)?(AI|人工智能|语言模型)|ChatGPT|OpenAI|通义千问|DeepSeek)", re.I)
 
 
-def load_knowledge_chunks(role_id: str) -> list[str]:
-    text = (DATA / "knowledge" / f"{role_id}.md").read_text(encoding="utf-8")
-    parts = re.split(r"\n(?=## )", text)
-    return [p.strip() for p in parts if p.startswith("## ")]
+def load_knowledge_chunks(role_id: str) -> list[dict]:
+    return split_markdown((KB_DIR / f"{role_id}.md").read_text(encoding="utf-8"))
 
 
 def pick_scene() -> tuple[str, str]:
@@ -114,13 +113,27 @@ def valid(conv: list[dict]) -> bool:
     return True
 
 
-def make_task(role: dict, chunks: list[str], seeds: list[dict]) -> tuple[str, str]:
+def make_task(role: dict, chunks: list[dict], seeds: list[dict]) -> tuple[str, str, str]:
+    """返回（场景, 发给 API 的生成 prompt, 训练样本 system prompt 里的参考资料）。
+
+    参考资料用与推理时 Retriever.format 相同的格式；一半样本额外混入一条无关片段，
+    让模型学会“与问题无关时忽略”。干扰片段不给生成 API 看，避免对话被它带偏。
+    """
     scene, desc = pick_scene()
     turns = 3 if scene == "multi_turn" else random.choice([1, 2, 2, 3])
-    knowledge = random.choice(chunks) if scene in ("knowledge", "creative", "multi_turn", "advice") else ""
-    system = build_system_prompt(role, knowledge=knowledge)
+    gen_knowledge = train_knowledge = ""
+    if scene in ("knowledge", "creative", "multi_turn", "advice"):
+        main = random.choice(chunks)
+        gen_knowledge = Retriever.format([main])
+        hits = [main]
+        others = [c for c in chunks if c is not main]
+        if others and random.random() < 0.5:
+            hits.append(random.choice(others))
+            random.shuffle(hits)
+        train_knowledge = Retriever.format(hits)
+    system = build_system_prompt(role, knowledge=gen_knowledge)
     examples = format_examples(random.sample(seeds, min(2, len(seeds))))
-    return scene, GEN_TEMPLATE.format(system=system, scene_desc=desc, turns=turns, examples=examples)
+    return scene, GEN_TEMPLATE.format(system=system, scene_desc=desc, turns=turns, examples=examples), train_knowledge
 
 
 def main():
@@ -155,20 +168,21 @@ def main():
 
         ok = 0
         with open(RAW_FILE, "a", encoding="utf-8") as f, ThreadPoolExecutor(args.workers) as ex:
-            futs = {ex.submit(call_llm, client, model, p): (rid, scene) for rid, scene, p in tasks}
+            futs = {ex.submit(call_llm, client, model, p): (rid, scene, kn) for rid, scene, p, kn in tasks}
             for n, fut in enumerate(as_completed(futs), 1):
-                rid, scene = futs[fut]
+                rid, scene, kn = futs[fut]
                 res = fut.result()
                 conv = (res or {}).get("conversations")
                 if valid(conv):
-                    f.write(json.dumps({"role_id": rid, "scene": scene, "conversations": conv}, ensure_ascii=False) + "\n")
+                    rec = {"role_id": rid, "scene": scene, "knowledge": kn, "conversations": conv}
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     f.flush()
                     ok += 1
                 if n % 20 == 0:
                     print(f"进度 {n}/{len(tasks)}，有效 {ok}")
         print(f"生成完成：有效 {ok}/{len(tasks)}")
 
-    # 合并：种子 + 生成数据 -> ShareGPT 格式（system 字段放角色提示词，推理时同样构造）
+    # 合并：种子 + 生成数据 -> ShareGPT 格式（system 字段与推理时同样构造，含参考资料）
     records = list(seeds_all)
     if RAW_FILE.exists():
         records += [json.loads(l) for l in RAW_FILE.read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -178,7 +192,8 @@ def main():
         if key in seen or r["role_id"] not in roles:
             continue
         seen.add(key)
-        data.append({"system": build_system_prompt(roles[r["role_id"]]), "conversations": r["conversations"], "role_id": r["role_id"]})
+        system = build_system_prompt(roles[r["role_id"]], knowledge=r.get("knowledge", ""))
+        data.append({"system": system, "conversations": r["conversations"], "role_id": r["role_id"]})
     random.shuffle(data)
     n_val = max(1, int(len(data) * args.val_ratio))
     (OUT_DIR / "val.json").write_text(json.dumps(data[:n_val], ensure_ascii=False, indent=1), encoding="utf-8")
