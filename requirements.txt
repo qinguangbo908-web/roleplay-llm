@@ -16,10 +16,11 @@ gradio==4.44.1
 pydantic==2.10.6  # gradio 4.44 与 pydantic 2.11+ 不兼容
 fastapi==0.112.2  # gradio 4.44 与新版 fastapi/starlette 不兼容（TemplateResponse 报 unhashable dict）
 # 选做：语音合成
-edge-tts==6.1.12
+edge-tts>=7.0  # 6.x 已无法通过微软接口鉴权（403）
 # 评估与作图
 pandas
-tabulate  # pandas 导出 Markdown 表格matplotlib
+tabulate  # pandas 导出 Markdown 表格
+python-pptx  # 生成汇报 PPT（slides/make_ppt.py）matplotlib
 tqdm
 openai>=1.40
 modelscope

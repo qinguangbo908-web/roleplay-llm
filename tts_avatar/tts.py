@@ -34,11 +34,12 @@ def synthesize(text: str, voice_cfg: dict) -> str | None:
     rate, pitch = voice_cfg.get("rate", "+0%"), voice_cfg.get("pitch", "+0Hz")
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     out = CACHE_DIR / (hashlib.md5(f"{voice}{rate}{pitch}{text}".encode()).hexdigest() + ".mp3")
-    if not out.exists():
+    if not out.exists() or out.stat().st_size == 0:
         try:
             asyncio.run(_synth(text, voice, rate, pitch, out))
         except Exception as e:
             print(f"[TTS] 合成失败（检查网络）：{e}")
+            out.unlink(missing_ok=True)
             return None
     return str(out)
 

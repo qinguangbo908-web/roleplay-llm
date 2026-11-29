@@ -27,8 +27,8 @@ roleplay-llm/
 ├── core/             推理、prompt、记忆与对话管理
 ├── tts_avatar/       语音合成与角色形象（选做）
 ├── eval/             评估题库、评估脚本与结果
-├── docs/             实验报告、部署文档、代码说明
-├── slides/           中期与最终 PPT
+├── docs/             实验报告、部署文档、关键代码说明、演示文档
+├── slides/           汇报 PPT 及其生成脚本（python slides\make_ppt.py）
 ├── app.py            Gradio 界面入口
 └── requirements.txt
 ```

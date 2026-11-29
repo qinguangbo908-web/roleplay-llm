@@ -149,7 +149,7 @@ with gr.Blocks(title="多角色扮演系统", css=CSS, theme=gr.themes.Base(prim
             with gr.Column(scale=1, min_width=260):
                 avatar = gr.Image(height=260, show_label=False, interactive=False, show_download_button=False)
                 emo_md = gr.Markdown()
-                tts_on = gr.Checkbox(value=True, label="语音播报（需联网）")
+                tts_on = gr.Checkbox(value=False, label="语音播报（需联网）")
                 audio = gr.Audio(autoplay=True, label="角色语音", interactive=False)
                 mode = gr.Radio(["单角色对话", "多角色群聊"], value="单角色对话", label="模式")
                 single = gr.Dropdown(ROLE_NAMES, value=ROLE_NAMES[0], label="选择角色")
