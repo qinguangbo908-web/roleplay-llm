@@ -14,6 +14,19 @@
 | 奶娃 | 当代 | 网络迷因“奶蛙”（由“大笑奶龙”二创而来，AI 模拟） |
 | 噜噜 | 当代 | 国产原创 IP“水豚噜噜”（AI 模拟） |
 
+## 获取项目（组员）
+
+仓库为私有仓库，需先接受 GitHub 发来的协作邀请（邮件或 https://github.com/notifications ）。
+
+```bat
+git clone https://github.com/qinguangbo908-web/roleplay-llm.git
+cd roleplay-llm
+```
+
+基座模型、LoRA 权重不在仓库里：
+- 基座模型和 bge 向量模型按下文“第 2 步”从魔搭社区下载；
+- 训练好的 LoRA 权重在仓库的 [Releases](https://github.com/qinguangbo908-web/roleplay-llm/releases) 页面下载 `lora.zip`，解压到 `train\output\lora\`（该目录下应直接有 `adapter_model.safetensors`），即可跳过第 1、4 步直接启动。
+
 ## 目录结构
 
 ```
