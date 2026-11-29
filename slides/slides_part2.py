@@ -128,11 +128,14 @@ def s_demo(prs):
                        "如果现场有问题，就用这一页的截图讲解。")
     title(s, "系统演示", "Gradio Web 界面 · http://127.0.0.1:7860", "06")
     shots = [("demo_libai_qa.png", "李白 · 知识问答与抗出戏"), ("demo_zhangfei_angry.png", "张飞 · 情绪识别，切换生气动图"),
-             ("demo_lulu_comfort.png", "噜噜 · 情感陪伴"), ("demo_group_chat.png", "多角色群聊 · 互相回应")]
+             ("demo_lulu_comfort.png", "噜噜 · 情感陪伴"), ("demo_group_chat.png", "多角色群聊 · 互相回应"),
+             ("demo_history.png", "对话历史 · 保存与回看")]
     for i, (f, cap) in enumerate(shots):
-        x, y = 0.8 + (i % 2) * 6.0, 1.5 + (i // 2) * 2.75
-        picture(s, IMG / f, x, y, 5.8, 2.3, frame=PANEL, pad=0.06)
-        text(s, x, y + 2.33, 5.8, 0.35, cap, size=13, bold=True, color=ACCENT, align=PP_ALIGN.CENTER)
+        x, y = 0.8 + (i % 3) * 3.97, 1.55 + (i // 3) * 2.75
+        picture(s, IMG / f, x, y, 3.85, 2.3, frame=PANEL, pad=0.05)
+        text(s, x, y + 2.33, 3.85, 0.35, cap, size=12, bold=True, color=ACCENT, align=PP_ALIGN.CENTER)
+    text(s, 8.74, 4.55, 3.85, 2.3, ["演示顺序", "① 李白知识问答", "② 李白抗出戏", "③ 张飞情绪与表情", "④ 噜噜 / 奶娃治愈",
+                                     "⑤ 多角色群聊", "⑥ 对话历史"], size=13, color=MUTED, space_after=2)
 
 
 def s_innovation(prs):
