@@ -14,9 +14,7 @@
 | 奶娃 | 当代 | 网络迷因“奶蛙”（由“大笑奶龙”二创而来，AI 模拟） |
 | 噜噜 | 当代 | 国产原创 IP“水豚噜噜”（AI 模拟） |
 
-## 获取项目（组员）
-
-仓库为私有仓库，需先接受 GitHub 发来的协作邀请（邮件或 https://github.com/notifications ）。
+## 获取项目
 
 ```bat
 git clone https://github.com/qinguangbo908-web/roleplay-llm.git
