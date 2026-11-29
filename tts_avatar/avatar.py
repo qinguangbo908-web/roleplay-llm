@@ -1,8 +1,9 @@
-"""数字形象（选做）：每个角色 5 种表情图，按角色回复的情绪自动切换。
+"""数字形象（选做）：每个角色 5 种表情动图，按角色回复的情绪自动切换。
 
-图片放在 tts_avatar/avatars/<角色id>/<表情>.png，表情为：
+表情图由 tts_avatar/make_avatars.py 从 avatars/<角色id>/source.* 自动生成，
+放在 avatars/<角色id>/<表情>.webp（也支持 .gif/.png/.jpg），表情为：
   neutral（平静） happy（开心） sad（难过） angry（生气） surprised（惊讶）
-缺哪张就用 neutral.png；一张都没有时自动生成一张占位图，保证界面能跑。
+缺哪张就用 neutral；一张都没有时自动生成一张占位图，保证界面能跑。
 """
 import re
 from pathlib import Path
@@ -65,7 +66,9 @@ def _placeholder(role_id: str, name: str, emotion: str) -> Path:
 
 def avatar_path(role_id: str, name: str, emotion: str = "neutral") -> str:
     folder = AVATAR_DIR / role_id
-    for cand in (folder / f"{emotion}.png", folder / f"{emotion}.jpg", folder / "neutral.png", folder / "neutral.jpg"):
-        if cand.exists():
-            return str(cand)
+    for emo in (emotion, "neutral"):
+        for ext in ("webp", "gif", "png", "jpg"):
+            cand = folder / f"{emo}.{ext}"
+            if cand.exists():
+                return str(cand)
     return str(_placeholder(role_id, name, emotion))
