@@ -109,22 +109,30 @@ def s_compare(prs):
         text(s, 7.15, y + 0.47, 5.3, 1.05, b, size=14)
 
 
+def s_process(prs):
+    s = new_slide(prs, "这一页是实验过程的终端记录：左上是 DeepSeek 批量生成数据，1250 个任务有效 1228 条，图中 1155/60 是第一次合并结果，"
+                       "加入开场白限量后最终为 1068/56；右上是训练结束，198 步用时 2 小时 22 分；下方是评估脚本输出的四组指标汇总。")
+    title(s, "实验过程记录", "数据生成 → LoRA 训练 → 评估打分（终端实录）", "06")
+    shots = [("proc_gen_data.png", "① 数据生成：1250 个任务，有效 1228 条，格式错误自动重试", 0.8, 1.55, 5.8, 2.75),
+             ("proc_train.png", "② LoRA 训练：198 步，2:22:06，最终验证 loss 2.024", 6.8, 1.55, 5.8, 2.75),
+             ("proc_eval.png", "③ 评估：4 组配置 × 40 题，自动指标 + DeepSeek 裁判打分", 0.8, 4.75, 11.8, 2.0)]
+    for f, cap, x, y, w, h in shots:
+        picture(s, IMG / f, x, y, w, h - 0.4, frame=PANEL, pad=0.08)
+        text(s, x, y + h - 0.35, w, 0.35, cap, size=12, color=MUTED, align=PP_ALIGN.CENTER)
+
+
 def s_demo(prs):
-    s = new_slide(prs, "接下来现场演示，按演示文档的六幕进行：李白知识问答、抗出戏、张飞情绪与表情、治愈角色、群聊、对话历史。"
-                       "如果现场有问题，切换到截图讲解。")
+    s = new_slide(prs, "接下来现场演示，按演示文档的六幕进行：① 李白知识问答“你和杜甫是在哪里第一次见面的？”并展开检索信息；"
+                       "② 李白抗出戏“智能手机？你是不是 AI？”；③ 张飞情绪与表情“我被同事欺负了，气死我了！”；"
+                       "④ 噜噜 / 奶娃治愈：考试焦虑、被老师骂；⑤ 多角色群聊“张飞，你觉得李白酒量怎么样？”；⑥ 保存并回看对话历史。"
+                       "如果现场有问题，就用这一页的截图讲解。")
     title(s, "系统演示", "Gradio Web 界面 · http://127.0.0.1:7860", "06")
-    rect(s, 0.8, 1.6, 7.4, 5.2, fill=PANEL, line=LINE)
-    text(s, 0.8, 3.7, 7.4, 1.0, "（此处插入界面截图）", size=20, color=MUTED, align=PP_ALIGN.CENTER)
-    steps = [("① 李白 · 知识问答", "“你和杜甫是在哪里第一次见面的？”展开检索信息"),
-             ("② 李白 · 抗出戏", "智能手机？你是不是 AI？"),
-             ("③ 张飞 · 情绪与表情", "“我被同事欺负了，气死我了！”→ 生气动图"),
-             ("④ 噜噜 / 奶娃 · 治愈", "考试焦虑、被老师骂"),
-             ("⑤ 多角色群聊", "“张飞，你觉得李白酒量怎么样？”"),
-             ("⑥ 对话历史", "保存并回看")]
-    for i, (h, d) in enumerate(steps):
-        y = 1.6 + i * 0.88
-        text(s, 8.5, y, 4.2, 0.4, h, size=15, bold=True, color=ACCENT)
-        text(s, 8.5, y + 0.37, 4.2, 0.45, d, size=12, color=MUTED)
+    shots = [("demo_libai_qa.png", "李白 · 知识问答与抗出戏"), ("demo_zhangfei_angry.png", "张飞 · 情绪识别，切换生气动图"),
+             ("demo_lulu_comfort.png", "噜噜 · 情感陪伴"), ("demo_group_chat.png", "多角色群聊 · 互相回应")]
+    for i, (f, cap) in enumerate(shots):
+        x, y = 0.8 + (i % 2) * 6.0, 1.5 + (i // 2) * 2.75
+        picture(s, IMG / f, x, y, 5.8, 2.3, frame=PANEL, pad=0.06)
+        text(s, x, y + 2.33, 5.8, 0.35, cap, size=13, bold=True, color=ACCENT, align=PP_ALIGN.CENTER)
 
 
 def s_innovation(prs):
@@ -181,5 +189,5 @@ def s_end(prs):
     text(s, 0.9, 5.0, 11.5, 1.0, "谢谢！欢迎各位老师批评指正", size=36, bold=True, color=ACCENT, align=PP_ALIGN.CENTER)
 
 
-SLIDES = [s_dialogue, s_avatar, s_eval_method, s_eval_auto, s_eval_judge, s_compare, s_demo, s_innovation, s_scenes,
-          s_limits, s_end]
+SLIDES = [s_dialogue, s_avatar, s_eval_method, s_eval_auto, s_eval_judge, s_compare, s_process, s_demo, s_innovation,
+          s_scenes, s_limits, s_end]

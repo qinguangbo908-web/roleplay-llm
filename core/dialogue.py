@@ -124,7 +124,8 @@ class DialogueEngine:
         """群聊时决定谁来回答：被点名的优先，其余轮转。"""
         if len(s.participants) == 1:
             return s.participants[:]
-        named = [r for r in s.participants if self.roles[r]["name"] in text]
+        named = sorted((r for r in s.participants if self.roles[r]["name"] in text),
+                       key=lambda r: text.find(self.roles[r]["name"]))
         rest = [r for r in s.participants if r not in named]
         rest = rest[s.turn_robin % len(rest):] + rest[: s.turn_robin % len(rest)] if rest else []
         s.turn_robin += 1

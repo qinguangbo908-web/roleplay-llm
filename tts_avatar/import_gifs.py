@@ -1,7 +1,7 @@
-"""把“人物表情存储/”里手工制作的表情 GIF 导入项目，统一转成 384×384 动态 WebP。
+"""把“人物表情与实验过程记忆存储/表情/”里手工制作的表情 GIF 导入项目，统一转成 384×384 动态 WebP。
 
 文件名对应关系见 FILES；导入后放在 tts_avatar/avatars/<角色id>/<表情>.webp，
-并取“平静”动图首帧另存 neutral.png 作为报告配图。GIF 原文件保留在“人物表情存储/”。
+并取“平静”动图首帧另存 neutral.png 作为报告配图。GIF 原文件保留在原目录。
 （没有手工动图的角色，可用 make_avatars.py 从一张形象图自动生成，注意它会覆盖同名文件。）
 
 用法：python tts_avatar/import_gifs.py
@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageSequence
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "人物表情存储"
+SRC = ROOT / "人物表情与实验过程记忆存储" / "表情"
 AVATAR_DIR = ROOT / "tts_avatar" / "avatars"
 OUT = 384
 EMOS = {"平静": "neutral", "开心": "happy", "难过": "sad", "生气": "angry", "惊讶": "surprised"}
