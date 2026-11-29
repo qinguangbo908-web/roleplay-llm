@@ -20,7 +20,8 @@ edge-tts>=7.0  # 6.x 已无法通过微软接口鉴权（403）
 # 评估与作图
 pandas
 tabulate  # pandas 导出 Markdown 表格
-python-pptx  # 生成汇报 PPT（slides/make_ppt.py）matplotlib
+python-pptx  # 生成汇报 PPT（slides/make_ppt.py）
+matplotlib
 tqdm
 openai>=1.40
 modelscope
